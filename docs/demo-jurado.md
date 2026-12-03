@@ -26,7 +26,7 @@ Antes de grabar hace falta esto.
 
 Si el video tiene que durar 2 minutos, las dos filas de "Qué es UMBRAL" se juntan en una sola de 25 segundos.
 
-Comprobantes de estos pasos en el contrato actual ([`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM)) y en el de las monedas ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)), todos en [docs/txs.md](txs.md).
+Comprobantes de estos pasos en el contrato anterior ([`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM)) y en el de las monedas ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)), todos en [docs/txs.md](txs.md).
 
 | Paso | Comprobante |
 |---|---|
