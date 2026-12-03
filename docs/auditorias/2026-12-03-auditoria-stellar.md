@@ -1,0 +1,162 @@
+# Auditoría de UMBRAL sobre Stellar · 3 de diciembre de 2026
+
+Revisión completa del proyecto después de pasar al sistema nuevo de la red de pruebas. Cubre los dos contratos Soroban, la web, el servidor y la base de datos. También junta lo que conviene sumar del ecosistema Stellar antes de la red principal.
+
+## Resumen
+
+**Lo central funciona y está bien atado.**
+- No encontramos ninguna forma de publicar una huella sin pagarla ni de cambiar su contenido después de firmarla.
+- El reparto suma exacto: el redondeo va a UMBRAL y nunca se le cobra al visitante más que el precio.
+- Cada camino que mueve fondos pide la firma correcta.
+- El administrador no puede tocar el saldo de un artista sin pasar por un cambio de código anunciado con plazo.
+
+**Antes de la red principal hay que resolver 4 cosas:**
+1. La llave del administrador (A-1).
+2. Los archivos que se pueden subir sin pagar (W-1).
+3. No borrar nunca un borrador ya pagado (W-2).
+4. La gestión del contrato de monedas (M-1).
+
+Ninguna de las cuatro pone en riesgo la demo actual, que es de prueba.
+
+| Severidad | Contratos | Web y servidor | Total |
+|---|---|---|---|
+| Alta | 1 | 2 | 3 |
+| Media | 2 | 3 | 5 |
+| Baja | 4 | 5 | 9 |
+| Informativa | 7 | 2 | 9 |
+
+## Alcance
+
+| Parte | Qué se revisó |
+|---|---|
+| Contrato principal | `contrato/contracts/umbral/src/lib.rs`, desplegado en [`CBKBVDVM…ORHC`](https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC) |
+| Contrato de monedas "Estuve ahí" | `contrato/contracts/sellos/src/lib.rs`, desplegado en [`CAV7E3EV…LOQH`](https://stellar.expert/explorer/testnet/contract/CAV7E3EVUUQ74JHFDRQOSUV57WRKJJC5QPSJ4IDGLM3TO57Q5WFILOQH) |
+| Web | `app/` (React 19, Vite, TypeScript, Stellar Wallets Kit 2.8) |
+| Servidor | `supabase/functions/publicar`, `retirar` y `favoritos` |
+| Base de datos y archivos | `supabase/esquema.sql`, reglas de acceso y tareas programadas |
+| Despliegue | `vercel.json`, `contrato/mainnet.sh`, flujos de GitHub |
+
+Las auditorías anteriores del [28/11](2026-11-28-stellar-raven.md) se tomaron como punto de partida. Aquí se confirma qué quedó arreglado y no se repiten esos hallazgos.
+
+## Método
+
+- **Stellar Raven.** Se consultaron sus guías de seguridad Soroban, sus servicios de documentación y de investigación del ecosistema, y su directorio de proyectos financiados.
+- **Skills de Stellar.** `smart-contracts` con su guía de seguridad, desarrollo y pruebas. `dapp`, `data`, `assets` y `standards` para la web y los pagos.
+- **Documentación oficial de Stellar** por su servicio de búsqueda: comisiones, retención de eventos, proveedores de RPC, patrocinio de comisiones, passkeys y SEP-50.
+- **Lectura completa del código**, línea por línea, de los dos contratos y del flujo firmar → pagar → publicar.
+- **Lecturas en la red de pruebas**, sin enviar transacciones, para confirmar administrador, tesoro, precios, plazo de aviso, encuentros y monedas.
+- **Pruebas:** tipos (`tsc`), 150 pruebas de la web, 27 recorridos en el navegador y `npm audit`.
+- **Cada hallazgo** se confirmó leyendo el código. Lo que no se pudo confirmar dice "posible".
+
+**Límite.** Las 110 pruebas de los contratos no se pudieron correr en esta máquina: faltan las herramientas de compilación de Windows para Rust 1.100.0. El flujo de GitHub `ci.yml` las corre en cada cambio.
+
+## Estado en la red de pruebas
+
+| Dato | Valor leído del contrato |
+|---|---|
+| Administrador y tesoro | `GBLYQUHK…PH6B` (la misma cuenta) |
+| Parte del artista fuera de una exposición | 8000 (80%) |
+| Plazo de aviso para cambios sensibles | 86.400 segundos (1 día) |
+| Precio de exponer y de dejar una huella | 2 USD (20.000.000 unidades) o 20 de saldo de prueba |
+| Colección | 29 obras y 88 huellas publicadas |
+| Encuentros y monedas | 7 encuentros habilitados y 29 monedas entregadas |
+
+## Hallazgos en los contratos
+
+| Id | Severidad | Dónde | Qué pasa | Escenario | Arreglo |
+|---|---|---|---|---|---|
+| A-1 | **Alta** | umbral `lib.rs:498-505`, `1227-1243` | Una sola llave es administrador, tesoro y administrador del contrato de monedas. | Si alguien la roba, propone un código nuevo y lo aplica pasado el plazo. Con ese código puede vaciar saldos y fondos. El plazo solo protege si alguien está mirando. | Administrador multifirma (2 de 3), tesoro en otra cuenta, plazo de 7 días o más y alerta automática ante cada `CambioPropuesto`. |
+| M-1 | Media | sellos `lib.rs:118-149` | El contrato de monedas no puede cambiar de administrador ni de código, y `habilitar` puede renombrar un encuentro que ya entregó monedas. | Si se pierde o se roba la llave, no hay forma de rotarla. Quien la tenga puede abrir una sala propia y entregar monedas "oficiales". | `proponer_admin` y `aplicar_admin` con plazo, como en el contrato principal. Prohibir renombrar un encuentro con monedas. |
+| M-2 | Media | sellos `lib.rs:166` y `app/src/codigo-encuentro.ts:37-43` | `emitir` exige una invitación sin usar, pero la persona ya recibió su enlace y puede usarla antes de que el museo firme la entrega. | La persona deja su huella con el fondo del museo, `emitir` falla y el museo la vuelve a invitar. Eso le regala una segunda huella. | Un registro de llegada aparte en el contrato principal, o invitar y entregar en una sola llamada. |
+| B-1 | Baja | sellos `lib.rs:139-141`, `216-218`, `241-243` | La lista de encuentros es un solo dato que crece sin tope. | Cerca de 1.600 encuentros llega al límite de 64 KiB por dato y `habilitar` deja de funcionar. | Índice numerado con contador y lectura por páginas. |
+| B-2 | Baja | sellos `lib.rs:152-203` | `emitir` no tiene ventana de tiempo. | El museo puede entregar "Estuve ahí" meses después o a quien no fue. | Guardar `desde` y `hasta` en el encuentro y verificarlos al entregar. Decir en la web que el museo da fe. |
+| B-3 | Baja | sellos `lib.rs:27`, `288-310` | El enlace de cada moneda tiene grabado `umbralmuseo.vercel.app` y apunta a una página, no a datos. Faltan funciones del estándar SEP-50. | Con un dominio propio, las monedas viejas apuntan al dominio anterior. Las billeteras y los exploradores no leen la imagen ni los datos. | Inicio del enlace configurable con plazo, `/api/sello/N.json` con los datos de la moneda y las funciones de SEP-50 que respondan "no se transfiere". |
+| B-4 | Baja | umbral `lib.rs:1325-1330` | Moderar una huella intermedia no bloquea las respuestas a esa huella. | Una huella moderada sigue recibiendo continuaciones a través de sus respuestas. | Revisar también el padre directo o heredar el bloqueo. |
+| B-5 | Info | umbral `lib.rs:1541-1557` | No se verifica que lo que entra al contrato sea menor o igual que el pago. Con las constantes de hoy no pasa. | Una actualización que suba el tope de la sala por encima del 40% podría cobrar más que el precio. | Agregar la verificación con error `Desborde`. |
+| B-6 | Info | umbral `lib.rs:731-809` | El fondo de patrocinio es del museo en la práctica. | El museo puede invitarse a sí mismo y convertir el fondo en su parte. No saca nada que no pueda retirar igual. | Decirlo claro a quien patrocina. |
+| I-1 | Info | umbral `lib.rs:51`, `453-486` | El plazo de aviso puede ser de 1 hora y después no cambia. Moderar, quitar una moneda y fijar precios no esperan plazo. | Ninguno mueve fondos ajenos. El precio máximo protege a quien paga. | Desplegar en la red principal con 7 días o más. |
+| I-2 | Info | umbral `lib.rs:120-159` | Los datos guardados no tienen número de versión. | Una actualización que cambie su forma dejaría de leer los datos viejos. | Campo de versión o migración planeada. |
+| I-3 | Info | `contrato/mainnet.sh:143` | El texto dice "70% para el artista" y se despliega con 80%. Por defecto el tesoro es el administrador. | Confunde a quien lo corre. | Corregir el texto y separar el tesoro. |
+| I-4 | Info | `test_snapshots` de sellos | Tres archivos de pruebas con nombres que ya no existen. | Ruido en el repositorio. | Regenerarlos o borrarlos. |
+| I-5 | Posible | umbral `lib.rs:1063` | Quien ve el envío de una huella puede registrar el mismo código de contenido con su cuenta. | La autoría es de quien llega primero a la red. No se probó. | Si la autoría importa, firmar primero un compromiso y revelarlo después. |
+
+**Hallazgos del 28/11.** Del 2 al 10 y el 12 están arreglados en el código. El 3 está arreglado para la obra principal y queda el detalle B-4. El 1 sigue abierto como A-1.
+
+## Hallazgos en la web y el servidor
+
+| Id | Severidad | Dónde | Qué pasa | Escenario | Arreglo |
+|---|---|---|---|---|---|
+| W-1 | **Alta** | `supabase/esquema.sql:503-530` | La regla de archivos acepta cualquier foto o audio con nombre válido dentro de la carpeta de un borrador, aunque no sea el del borrador. Al borrar el borrador no se borran sus archivos. | Alguien sube cientos de archivos por hora sin pagar y quedan servidos para siempre desde el proyecto. | Exigir que el nombre sea el del borrador y borrar los archivos junto con el borrador. |
+| W-2 | **Alta (posible)** | `esquema.sql:503-507`, `799-852` | La tarea programada borra a los 7 días cualquier borrador pendiente, aunque ya esté pagado. El reintento toma 80 por vuelta. | Si el RPC se cae varios días, o hay muchos borradores falsos, una huella pagada se borra y el pago queda sin contenido. | Antes de borrar, consultar el contrato. Si está pagada, no se borra. |
+| W-3 | Media | `supabase/functions/publicar/index.ts` | No hay límite de pedidos y cada llamada puede bajar hasta 10 MB. | Llamadas en bucle disparan el gasto del servidor. | Límite por IP y consultar el contrato antes de bajar los archivos. |
+| W-4 | Media | `app/src/umbral.ts:420-458`, `Coleccion.tsx` | Las lecturas a la red van de a una y sin caché. La colección puede hacer hasta 300 consultas por visita. | Con tráfico, el RPC público corta los pedidos y la colección aparece vacía. En la red principal, cada consulta se paga. | Lecturas en lote (`getLedgerEntries`) o un índice propio alimentado por los eventos. Caché con vencimiento. |
+| W-5 | Media (posible) | `publicar/index.ts:105-111` | La moneda con la que se pagó la escribe el navegador y no se compara con la red. | La ficha podría mostrar una moneda distinta de la pagada. | Tomarla del contrato o del evento de pago. |
+| W-6 | Baja | `publicar/index.ts:153-154` | Cualquier error al publicar responde "ese comprobante ya se usó". | Un error pasajero corta los reintentos y muestra un mensaje falso. | Separar el comprobante repetido del resto de los errores. |
+| W-7 | Baja | `umbral.ts:204-233` | Si la red responde "intenta más tarde", no se reintenta. | En momentos de carga, la persona tiene que volver a firmar. | Reenviar la misma transacción firmada con espera creciente. |
+| W-8 | Baja | `billetera.ts:354-372` | Si la billetera no informa la red, se firma igual y el error dice "otra cuenta". | Confunde a quien tiene la billetera en otra red. | Detectar la red equivocada y decirlo. |
+| W-9 | Baja | `umbral.ts:180` | El aviso por falta de dólares digitales siempre sugiere pagar con saldo de prueba, también al cobrar. | Una artista sin la moneda habilitada no sabe qué hacer para cobrar. | Mensaje según la acción. |
+| W-10 | Baja | funciones del servidor | Las versiones de las librerías no están fijas. | Una versión nueva rompe la lectura de eventos sin aviso. | Fijar versiones exactas. |
+| W-11 | Info | `vercel.json` | La política de seguridad solo permite el RPC de prueba. | Al pasar a la red principal, las consultas quedan bloqueadas. | Parametrizarla por entorno. |
+| W-12 | Info | funciones del servidor | Aceptan pedidos desde cualquier origen. Sin cookies, el riesgo es bajo. | | Limitar al dominio de UMBRAL. |
+
+**Dependencias.** `npm audit` marca 35 avisos, todos indirectos de Stellar Wallets Kit. Ninguno entra en la web publicada.
+
+**Secretos.** No hay claves secretas de Stellar ni claves de servicio en el repositorio ni en la web armada.
+
+## Lo que está bien
+
+- **El servidor no le cree al navegador.** Rehace el código del contenido con los archivos y compara con el contrato: autor, artista, código, obra madre, sala y estado.
+- **El contenido no se cambia después de firmar.** El navegador no puede editar ni borrar huellas, y los archivos solo se suben mientras el borrador está pendiente.
+- **Los identificadores los calcula el contrato.** Nadie puede ocupar el de otra persona.
+- **Publicar es idempotente.** Si una huella ya se pagó, se publica sin volver a cobrar.
+- **Se recupera si la persona cierra la pestaña.** El pago se anota antes de confirmarse y una tarea programada reintenta.
+- **Reparto exacto.** Siempre suma el precio. El piso del 30% para el artista está en el contrato, y una exposición con la institución al 0% se reparte como si no hubiera exposición.
+- **Datos que no se pierden.** Todo es persistente y hay funciones para renovar cada tipo de dato.
+- **Favoritos.** La firma de mensajes (SEP-53) queda atada a la acción, a la obra y a 5 minutos.
+- **Política de seguridad estricta** en la web, sin código evaluado y sin marcos de otros sitios.
+
+## Qué ofrece el ecosistema Stellar a UMBRAL
+
+| Tema | Lo que encontramos | Fuente |
+|---|---|---|
+| Entrar sin instalar nada | Smart Account Kit crea cuentas con la huella digital del celular (passkeys). Tiene tutorial oficial. | [Guía de passkeys](https://developers.stellar.org/docs/build/apps/guestbook/setup-passkeys) |
+| Que el visitante no necesite saldo para la comisión | Launchtube se discontinuó. El reemplazo es el Relayer de OpenZeppelin, con el servicio Stellar Channels, que paga comisiones bajo una política de uso justo. | [OpenZeppelin Relayer](https://developers.stellar.org/docs/tools/openzeppelin-relayer) |
+| Cuentas sin reserva propia | Las reservas patrocinadas cubren la reserva de la cuenta. El fee-bump cubre la comisión. | [Patrocinio de comisiones](https://developers.stellar.org/docs/build/guides/transactions/fee-sponsorship) |
+| Pasar de dólares digitales a pesos | Koywe y Manteca figuran con rampa de entrada y salida en Argentina. Anclap tiene un peso digital propio con SEP-6 y SEP-24. Falta confirmar tarifas y requisitos con cada uno. | [Directorio regional](https://www.regionalstarterpack.com/regions/argentina), [stellar.toml de Anclap](https://api.anclap.com/.well-known/stellar.toml) |
+| Dólar digital | Circle emite USDC nativo en Stellar. | [Circle](https://www.circle.com/multi-chain-usdc/stellar) |
+| Estándar de NFT | SEP-50 está en borrador y exige `transfer`. Una moneda que no se transfiere no lo cumple completo, y eso se tiene que decidir a conciencia. | [SEP-50](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0050.md) |
+| Financiamiento | El Stellar Community Fund da Build Awards de hasta 150.000 USD en XLM, pagados por tramos. La ronda 46 ya cerró el envío. Las Instawards, de hasta 15.000 USD, son para pilotos locales a través de los embajadores. | [Build Award](https://stellar.gitbook.io/scf-handbook/scf-awards/build-award), [SCF 7.0](https://www.stellar.org/blog/ecosystem/introducing-scf-v7) |
+| Proyectos parecidos | Stellar Passport (pasaporte de asistencia a eventos, SCF #40) e IRL (lealtad cultural con coleccionables, SCF #38). Ninguno reparte el pago entre artista e institución. | Directorio de proyectos de Stellar Raven |
+| RPC para la red principal | La documentación lista más de 15 proveedores, entre ellos Validation Cloud, QuickNode, Blockdaemon y Ankr. No publica precios. | [Proveedores de RPC](https://developers.stellar.org/docs/data/apis/rpc/providers) |
+| Eventos | La red guarda los eventos unos 7 días. Lo que deba durar más necesita un índice propio. | [Documentación de RPC](https://developers.stellar.org/docs/data/apis/rpc) |
+
+**Regulación en Argentina.** Cobrar y repartir pagos en dólares digitales puede acercar a UMBRAL al rol de proveedor de servicios de activos virtuales, que registra la CNV. Esto no es un consejo legal: hay que hacer una consulta con un abogado antes de la red principal. [Registro PSAV de la CNV](https://www.argentina.gob.ar/cnv/registro-de-proveedores-de-servicios-de-activos-virtuales).
+
+## Antes de la red principal
+
+| # | Qué | Hallazgo |
+|---|---|---|
+| 1 | Administrador multifirma, tesoro en otra cuenta y plazo de aviso de 7 días o más | A-1 |
+| 2 | Alerta automática ante propuestas de cambio | A-1 |
+| 3 | Contrato de monedas con rotación de administrador, enlace configurable y datos en JSON | M-1, B-3 |
+| 4 | Invitar y entregar la moneda en una sola llamada | M-2 |
+| 5 | Archivos solo con el nombre del borrador y limpieza junto con el borrador | W-1 |
+| 6 | No borrar nunca un borrador pagado | W-2 |
+| 7 | Límite de pedidos en el servidor | W-3 |
+| 8 | Lecturas en lote o índice propio, y RPC pago con uno de reserva | W-4 |
+| 9 | USDC de Circle en la red principal y aviso de moneda no habilitada para quien paga, quien cobra y el tesoro | W-9 |
+| 10 | Passkeys y comisiones patrocinadas para que el visitante no necesite instalar nada | Ecosistema |
+| 11 | Rampa a pesos probada con un anchor local | Ecosistema |
+| 12 | Consulta legal sobre el registro PSAV y la facturación | Ecosistema |
+| 13 | Pruebas de propiedades del reparto y auditoría externa | Contratos |
+| 14 | Compilación verificable con el hash publicado | Contratos |
+
+## Recomendaciones en orden
+
+1. **Medir el costo real de cada huella** simulando las transacciones y pasándolo a dólares. Define si 2 USD con el reparto actual cierran.
+2. **Cerrar W-1 y W-2.** Son cambios chicos en la base y protegen la plata y el contenido.
+3. **Llave del administrador en varias firmas** y alerta de propuestas.
+4. **Passkeys y comisiones patrocinadas** para un piloto con un museo, donde nadie tiene billetera.
+5. **Rampa a pesos** con Koywe, Manteca o Anclap, confirmando tarifas y requisitos antes de prometerlo.
+6. **Pedir una Instaward** para un piloto con un museo de Resistencia y preparar un Build Award para la próxima ronda del SCF.
+7. **Consulta legal** antes de cobrar con dinero real.
