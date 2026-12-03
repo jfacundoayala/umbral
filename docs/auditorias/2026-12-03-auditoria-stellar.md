@@ -12,8 +12,8 @@ Revisión completa del proyecto después de pasar al sistema nuevo de la red de 
 
 **Antes de la red principal hay que resolver 4 cosas:**
 1. La llave del administrador (A-1).
-2. Los archivos que se pueden subir sin pagar (W-1).
-3. No borrar nunca un borrador ya pagado (W-2).
+2. Los archivos que se pueden subir sin pagar (W-1). **Arreglado el 3/12.**
+3. No borrar nunca un borrador ya pagado (W-2). **Arreglado el 3/12.**
 4. La gestión del contrato de monedas (M-1).
 
 Ninguna de las cuatro pone en riesgo la demo actual, que es de prueba.
@@ -86,8 +86,8 @@ Las auditorías anteriores del [28/11](2026-11-28-stellar-raven.md) se tomaron c
 
 | Id | Severidad | Dónde | Qué pasa | Escenario | Arreglo |
 |---|---|---|---|---|---|
-| W-1 | **Alta** | `supabase/esquema.sql:503-530` | La regla de archivos acepta cualquier foto o audio con nombre válido dentro de la carpeta de un borrador, aunque no sea el del borrador. Al borrar el borrador no se borran sus archivos. | Alguien sube cientos de archivos por hora sin pagar y quedan servidos para siempre desde el proyecto. | Exigir que el nombre sea el del borrador y borrar los archivos junto con el borrador. |
-| W-2 | **Alta (posible)** | `esquema.sql:503-507`, `799-852` | La tarea programada borra a los 7 días cualquier borrador pendiente, aunque ya esté pagado. El reintento toma 80 por vuelta. | Si el RPC se cae varios días, o hay muchos borradores falsos, una huella pagada se borra y el pago queda sin contenido. | Antes de borrar, consultar el contrato. Si está pagada, no se borra. |
+| W-1 | **Alta** | `supabase/esquema.sql:503-530` | La regla de archivos acepta cualquier foto o audio con nombre válido dentro de la carpeta de un borrador, aunque no sea el del borrador. Al borrar el borrador no se borran sus archivos. | Alguien sube cientos de archivos por hora sin pagar y quedan servidos para siempre desde el proyecto. | **Arreglado (3/12).** Solo se acepta el archivo que anotó el borrador, con ese nombre exacto. La función `limpiar` borra los archivos con el borrador y, cada hora, los que no usa ninguna huella. |
+| W-2 | **Alta (posible)** | `esquema.sql:503-507`, `799-852` | La tarea programada borra a los 7 días cualquier borrador pendiente, aunque ya esté pagado. El reintento toma 80 por vuelta. | Si el RPC se cae varios días, o hay muchos borradores falsos, una huella pagada se borra y el pago queda sin contenido. | **Arreglado (3/12).** La función `limpiar` consulta el contrato antes de borrar: si está pagada la publica, y si la red no responde no toca nada. |
 | W-3 | Media | `supabase/functions/publicar/index.ts` | No hay límite de pedidos y cada llamada puede bajar hasta 10 MB. | Llamadas en bucle disparan el gasto del servidor. | Límite por IP y consultar el contrato antes de bajar los archivos. |
 | W-4 | Media | `app/src/umbral.ts:420-458`, `Coleccion.tsx` | Las lecturas a la red van de a una y sin caché. La colección puede hacer hasta 300 consultas por visita. | Con tráfico, el RPC público corta los pedidos y la colección aparece vacía. En la red principal, cada consulta se paga. | Lecturas en lote (`getLedgerEntries`) o un índice propio alimentado por los eventos. Caché con vencimiento. |
 | W-5 | Media (posible) | `publicar/index.ts:105-111` | La moneda con la que se pagó la escribe el navegador y no se compara con la red. | La ficha podría mostrar una moneda distinta de la pagada. | Tomarla del contrato o del evento de pago. |
@@ -154,7 +154,7 @@ Las auditorías anteriores del [28/11](2026-11-28-stellar-raven.md) se tomaron c
 ## Recomendaciones en orden
 
 1. **Medir el costo real de cada huella** simulando las transacciones y pasándolo a dólares. Define si 2 USD con el reparto actual cierran.
-2. **Cerrar W-1 y W-2.** Son cambios chicos en la base y protegen la plata y el contenido.
+2. **W-1 y W-2: arreglados el 3/12** (función `limpiar` y regla de archivos exacta).
 3. **Llave del administrador en varias firmas** y alerta de propuestas.
 4. **Passkeys y comisiones patrocinadas** para un piloto con un museo, donde nadie tiene billetera.
 5. **Rampa a pesos** con Koywe, Manteca o Anclap, confirmando tarifas y requisitos antes de prometerlo.
