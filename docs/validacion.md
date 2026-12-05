@@ -49,7 +49,7 @@ Fila 2: anotada a partir de lo que contó Facundo, sin nombre. La frase no es te
 Para alguien que podría ser anfitrión de una exposición. Dura 10 minutos.
 
 1. Le mostramos la portada y la página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) con una de las monedas de ejemplo.
-2. Le contamos en una frase cómo funciona. El museo arma su exposición y abre un encuentro presencial y abierto. Quien va se lleva la moneda y su nombre queda junto a la obra. El 80% de cada huella va al artista.
+2. Le contamos en una frase cómo funciona. El museo arma su exposición y abre un encuentro presencial y abierto. Quien va se lleva la moneda y su nombre queda junto a la obra. Cada huella se reparte en el momento entre el artista, el museo y UMBRAL.
 3. Le hacemos tres preguntas y anotamos la respuesta tal cual.
 
 Las preguntas:

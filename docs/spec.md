@@ -3,13 +3,13 @@
 Qué es UMBRAL, qué se decidió y qué funciona hoy. Si otro documento dice otra cosa, vale lo que dice acá.
 Cada cambio se anota al final, con fecha y motivo.
 
-Última actualización: 28/11/2026.
+Última actualización: 05/12/2026.
 
 ## Núcleo: lo que no se contradice
 
 1. Leer es gratis y sin cuenta, siempre.
-2. Entrar al UMBRAL ABIERTO y llevarse la moneda es gratis. Dejar una huella se paga, 1 USD, y la paga cada persona.
-3. El artista que expuso la obra cobra el 80% de cada huella en el mismo pago. El público no cobra. El museo no paga la huella de cada persona, a lo sumo pagará la comisión de la red (hoja de ruta).
+2. Entrar al UMBRAL ABIERTO y llevarse la moneda es gratis. Dejar una huella se paga, 5 USD, y la paga cada persona.
+3. Cada huella se reparte en el mismo pago. En la exposición de un museo: 35% el artista, 35% el museo y 30% UMBRAL. Fuera de una exposición: 65% el artista y 35% UMBRAL. El público no cobra. El museo no paga nada por sumarse.
 4. El dinero de cada artista queda anotado a su nombre en el contrato y lo retira él, sin pedirnos permiso.
 5. A la red va un código del contenido, nunca el contenido.
 6. Pensado para museos, la Bienal y galerías de arte como anfitriones, y para artistas y público como quienes usan la interfaz. Sirve para obras, objetos, esculturas y artesanías, de artistas conocidos, locales, artesanos o under. Empezamos en Resistencia, Chaco, la ciudad de las esculturas.
@@ -18,7 +18,7 @@ Cada cambio se anota al final, con fecha y motivo.
 
 ## 1. Qué somos
 
-UMBRAL — "Más allá de lo tangible". Más gente en los museos y más arte que se sostiene. Un museo o una galería arma con UMBRAL su UMBRAL ABIERTO, una exposición presencial y corta, de una noche o pocos días. En la Bienal, el sueño, la gente deja donaciones para los escultores. El público entra gratis y en la puerta se lleva gratis la moneda "Estuve ahí" del lugar, única y numerada. Frente a la obra deja su huella, unas palabras sobre lo que sintió. Cada huella la paga quien la deja, su nombre queda junto a la obra y el 80% va a quien creó.
+UMBRAL — "Más allá de lo tangible". Más gente en los museos y más arte que se sostiene. Un museo o una galería arma con UMBRAL su UMBRAL ABIERTO, una exposición presencial y corta, de una noche o pocos días. En la Bienal, el sueño, la gente deja donaciones para los escultores. El público entra gratis y en la puerta se lleva gratis la moneda "Estuve ahí" del lugar, única y numerada. Frente a la obra deja su huella, unas palabras sobre lo que sintió. Cada huella la paga quien la deja, su nombre queda junto a la obra y se reparte en el momento entre el artista, el museo y UMBRAL.
 
 ## 2. Qué problema resolvemos
 
@@ -29,8 +29,8 @@ UMBRAL — "Más allá de lo tangible". Más gente en los museos y más arte que
 ## 3. Cómo lo resolvemos
 
 1. Leer es gratis y sin cuenta.
-2. Exponer una obra cuesta 2 USDC. Quien paga con XLM paga hoy 20 XLM.
-3. Dejar una huella frente a una obra cuesta 1 USDC (hoy 10 XLM si se paga con XLM). El 80% va al artista que expuso la obra.
+2. Exponer una obra cuesta 10 USDC. Quien paga con XLM paga hoy 100 XLM.
+3. Dejar una huella frente a una obra cuesta 5 USDC (hoy 50 XLM si se paga con XLM). En una exposición, 35% va al artista y 35% al museo; fuera de una, 65% al artista.
 4. Quien quiera apoya con el monto que elija.
 5. El contrato anota a nombre del artista lo que le toca y el artista lo retira cuando quiere.
 6. La ficha de cada obra muestra quiénes la acompañaron y qué dijeron.
@@ -41,7 +41,7 @@ UMBRAL — "Más allá de lo tangible". Más gente en los museos y más arte que
 | Quién | Qué hace | Por qué le sirve |
 |---|---|---|
 | Anfitriones: museos, la Bienal y galerías de arte | Museos y galerías arman su UMBRAL ABIERTO, presencial y corto. La Bienal suma a sus escultores en sus días | Más gente en la sala, y un registro público de cuántos fueron y qué dejaron |
-| Artistas | Exponen su obra | Cobran el 80% de cada huella y ven el mapa de lo que su obra provoca |
+| Artistas | Exponen su obra | Cobran su parte de cada huella en el momento y ven el mapa de lo que su obra provoca |
 | El público | Mira, va al UMBRAL ABIERTO y deja su huella | Lee gratis. Si va, se lleva la moneda y su nombre queda junto a la obra |
 
 Empezamos en Resistencia, Chaco, la ciudad de las esculturas, pensado para sus museos, el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después, Corrientes, Mendoza (donde se hace el hackathon), otras provincias, toda la Argentina y, por qué no, el mundo.
@@ -60,10 +60,13 @@ Los 7 ejemplos de la web (6 UMBRAL ABIERTO y la Bienal) son de la red de pruebas
 |---|---|---|---|
 | Leer | Gratis | — | — |
 | Llevarse la moneda "Estuve ahí" en la puerta | Gratis | — | — |
-| Exponer una obra | 2 USDC | 100% | — |
-| Dejar una huella frente a una obra | 1 USDC | 20% | 80% al artista |
-| Responder una huella (el contrato lo permite, no es el centro) | 1 USDC | 20% | 80% al artista original. Quien respondió no cobra |
-| Apoyar cualquier huella | Libre | 20% | 80% al artista de esa obra |
+| Exponer una obra | 10 USDC | 100% | — |
+| Dejar una huella en la exposición de un museo | 5 USDC | 30% | 35% al artista y 35% al museo |
+| Dejar una huella fuera de una exposición | 5 USDC | 35% | 65% al artista |
+| Responder una huella (el contrato lo permite, no es el centro) | 5 USDC | igual que la huella | La parte del artista va al artista original. Quien respondió no cobra |
+| Apoyar cualquier huella | Libre | 35% | 65% al artista de esa obra |
+
+El detalle y las cuentas por escala están en [modelo-de-negocio.md](modelo-de-negocio.md).
 
 ### La muestra con fecha de una sala (programada en el contrato; nombre a confirmar)
 
@@ -169,6 +172,7 @@ Mainnet, dinero real, NFT que se vendan o se transfieran, reventa, app de celula
 
 ## Cambios
 
+- 05/12/2026: fuera de una exposición, el artista pasa a recibir el 65% y UMBRAL el 35%, y los aportes se reparten igual. Aplicado en la red con un día de aviso, junto con el código verificable de los dos contratos (detalle en [txs.md](txs.md)).
 - 28/11/2026, 23:00: cada persona paga su huella (1 USDC, el 80% para el artista). El museo ya no paga la huella de quien va: a lo sumo pagará la comisión de la red, que queda en la hoja de ruta. Entrar y llevarse la moneda sigue siendo gratis. Motivo: decisión de Facundo.
 - 28/11/2026, 22:00 a 23:00: el cliente es la institución (museo, galería o la Bienal), no la persona suelta. La portada muestra los UMBRAL ABIERTO con su moneda y sus obras adentro, y la gente que fue a cada uno está simulada para la demo, con aviso. Las monedas pasan a los diseños de Lucía. El Instituto de Cultura del Chaco sale de los ejemplos porque no es un museo, acompaña a los museos, y su lugar lo toma el Archivo Histórico. Motivo: la entrevista de validación y el pedido de Facundo. El recorrido completo está en [evolucion-de-la-idea.md](evolucion-de-la-idea.md).
 - 28/11/2026, noche: cada moneda pasa a ser única. Forma, borde, metal y color por anfitrión, con su nombre en el borde, y un guilloché que sale del número de cada NFT. Se suman los ejemplos de la Bienal, el Museo del Hombre Chaqueño y una galería (7 en total). Motivo: pedido de Facundo, que cada token tenga identidad propia.
